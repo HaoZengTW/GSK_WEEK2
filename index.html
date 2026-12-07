@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型基礎與開發環境</title>
+<meta name="claude:search" content="課堂用的 HTML 投影片教材，大地色系、線條簡約。主題包括生成式 AI 的原理與限制（含文字接龍動畫）、AI 適用場景與 Agent 觀念、三種主流用法（含對話式服務背後運作的輪播動畫）、Gemini 4 系列模型的模態與費用比較、Groq 與 OpenRouter、Typeless、AI Coding 與 SDD/TDD/BDD/ATDD 範例、Antigravity、AGENTS.md 與 GEMINI.md，以及兩個製造業實作。用鍵盤左右鍵或按鈕翻頁，所有文字都在 26px 以上。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  課堂投影：大字、一頁一個重點，給製造業各部門同仁
+   IDEA   亞麻紙與陶土：像手寫在牛皮紙工單上的作業說明，只用細線分隔
+   PICTURE 每頁主體就是內容：細線流程、文字接龍動畫、對話服務輪播、線稿示意圖
+   COLOUR 亞麻底、深咖啡字、陶土橘強調、橄欖綠輔助；夜間為深褐底
+   TYPE   Noto Sans TC 900/700/400 + JetBrains Mono；最小字 26px
+   LAYOUT 全螢幕橫向翻頁；標題在上，內容占滿下方；手機時單欄上下捲動 */
+:root{--k:1;color-scheme:light dark;--bg:light-dark(#f5f0e7,#1c1814);--ink:light-dark(#2f2721,#efe6d8);--mute:light-dark(#6e5f51,#b9ab98);--sur:light-dark(#ebe3d6,#28211b);--line:light-dark(#cbbca6,#4a3e33);--acc:light-dark(#a9502a,#e3916a);--accbg:light-dark(#f0e0d2,#3a251b);--olive:light-dark(#5b6636,#b2bb82);--deep:light-dark(#3f3128,#110e0b);--ng:light-dark(#a3322a,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 calc(30px*var(--k))/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>{const k=()=>document.documentElement.style.setProperty('--k',Math.max(1,Math.min(innerWidth/1280,innerHeight/720)).toFixed(3));k();addEventListener('resize',k);document.addEventListener('fullscreenchange',k)}</script>
+</head>
+<body>
+<style>
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;padding:calc(24px*var(--k)) max(5vw,20px) 104px;display:flex;flex-direction:column;gap:calc(16px*var(--k))}
+.slide:not(.cover):not(.div)>h2+*{margin-top:auto}
+.slide:not(.cover):not(.div)>:last-child{margin-bottom:auto}
+.sec{font-size:calc(26px*var(--k));font-weight:700;color:var(--acc);margin:0}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:calc(40px*var(--k));font-weight:900}
+h3{font-size:calc(30px*var(--k));font-weight:700}
+p{margin:0}
+.lead{font-size:calc(32px*var(--k));font-weight:500;max-width:32em;text-wrap:pretty}
+.mute{color:var(--mute)}
+.note{font-size:calc(26px*var(--k));color:var(--mute)}
+b,.hl{color:var(--acc);font-weight:700}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+.grid{display:grid;gap:calc(20px*var(--k));grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300px*var(--k))),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(460px*var(--k))),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(240px*var(--k))),1fr))}
+.card{border-top:2px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.card p{font-size:calc(28px*var(--k))}
+.card.o{border-top-color:var(--acc)}
+.tag{font-size:calc(26px*var(--k));font-weight:700;color:var(--olive)}
+.card.o .tag{color:var(--acc)}
+.mid{font-size:calc(26px*var(--k));font-family:"JetBrains Mono",Consolas,monospace;color:var(--mute);overflow-wrap:anywhere}
+pre{margin:0;font-size:calc(26px*var(--k));line-height:1.4;background:#2b231d;color:#efe6d8;border-radius:10px;padding:22px 30px;overflow-x:auto}
+pre .c{color:#a8988a}pre .s{color:#eab48f}pre .k{color:#c5cf96}
+ul.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{padding-left:42px;position:relative}
+ul.list li::before{content:"";position:absolute;left:0;top:.72em;width:24px;height:3px;background:var(--acc)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.step{flex:1 1 190px;border:1.5px solid var(--line);border-radius:10px;padding:20px;font-size:calc(28px*var(--k));font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+.step.k{border:2px solid var(--acc);color:var(--acc)}
+.arr{align-self:center;font-size:calc(34px*var(--k));color:var(--mute)}
+.big{font-size:calc(44px*var(--k));font-weight:900;line-height:1.15;text-wrap:balance}
+.fill{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(18px*var(--k))}
+.div,.cover{background:var(--deep);color:#f5f0e7;justify-content:center}
+.div h2,.cover h1{font-size:calc(80px*var(--k));font-weight:900}
+.div h2::before,.cover h1::before{content:"";display:block;width:96px;height:3px;background:#e3916a;margin-bottom:36px}
+.cover p{font-size:calc(32px*var(--k));color:#e8c9a8;font-weight:500}
+table.t{border-collapse:collapse;width:100%;font-size:calc(28px*var(--k))}
+.t th,.t td{padding:12px 16px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:baseline}
+.t th{font-size:calc(26px*var(--k));color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+.t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t .c{text-align:center}
+.scroll{overflow-x:auto}
+.quote{font-size:calc(36px*var(--k));font-weight:700;line-height:1.35;border-left:3px solid var(--acc);padding-left:calc(20px*var(--k));max-width:24em;text-wrap:pretty}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 28px;align-items:baseline}
+.pair dt{font-weight:900;color:var(--acc);white-space:nowrap}
+.pair dd{margin:0}
+svg.line{width:100%;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){body{font-size:calc(28px*var(--k))}.arr{transform:rotate(90deg);width:100%;text-align:center}.step{flex-basis:100%}.pair{grid-template-columns:1fr}}
+</style>
+
+<main class="deck" id="deck">
+
+<section class="slide cover">
+  <h1>模型基礎知識<br>與開發環境探索</h1>
+  <p>生成式 AI 在製造現場的第一步</p>
+</section>
+
+<section class="slide">
+  <p class="sec">課程地圖</p>
+  <h2>今天的路線</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>AI 怎麼想：原理、限制、適合做什麼</li>
+    <li>AI 怎麼用：對話、直接調用、AI Coding</li>
+    <li>模型與串接：Gemini、Groq、OpenRouter</li>
+    <li>開發方法：AI Coding 與開發環境</li>
+    <li>實作一：局部影像辨識</li>
+    <li>實作二：語音填寫品檢表單</li>
+  </ul>
+</section>
+
+<!-- ===== 原理與限制 ===== -->
+<section class="slide div"><h2>生成式 AI<br>原理與限制</h2></section>
+
+<style>
+.gen{display:grid;gap:calc(20px*var(--k));grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(460px*var(--k))),1fr));align-items:start}
+.sent{font-size:calc(36px*var(--k));font-weight:700;line-height:1.4;border-bottom:2px solid var(--line);padding-bottom:16px;min-height:2.9em}
+.sent .new{color:var(--acc)}
+.cur{display:inline-block;width:4px;height:1em;background:var(--acc);vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.prob{display:flex;flex-direction:column;gap:16px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.2em;align-items:center;gap:14px;font-size:calc(30px*var(--k))}
+.track{height:calc(18px*var(--k));background:var(--sur);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--mute);transition:width .6s ease}
+.row.on .track i{background:var(--acc)}
+.row.on span:first-child{color:var(--acc);font-weight:900}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stage{font-size:calc(26px*var(--k));color:var(--mute)}
+</style>
+<section class="slide">
+  <p class="sec">原理</p>
+  <h2>大型語言模型在做「<span class="hl">文字接龍</span>」</h2>
+  <div class="gen fill" style="display:grid;align-content:center">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="sent" id="sent">這批螺絲<span class="cur"></span></div>
+      <p class="lead mute" style="font-size:calc(30px*var(--k))">看前面的字 → 算出下一個字的機率 → 選一個接上 → 重複，直到結束</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <p class="stage" id="stage">下一個字的候選</p>
+      <div class="prob" id="gprob"></div>
+    </div>
+  </div>
+  <p class="note">機率為教學示意數字</p>
+</section>
+
+<style>
+.ctx{font-size:calc(34px*var(--k));font-weight:700;border-bottom:2px solid var(--line);padding-bottom:16px}
+.ctx .pick{color:var(--acc)}
+.btn{font:700 calc(28px*var(--k))/1 "Noto Sans TC",sans-serif;padding:16px 30px;border-radius:10px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;min-height:56px;align-self:flex-start}
+.btn:hover{background:var(--accbg)}
+.btn:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
+</style>
+<section class="slide">
+  <p class="sec">原理・動手試</p>
+  <h2>同一個問題，答案可能不同</h2>
+  <div class="gen fill" style="display:grid;align-content:center">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="ctx">這批螺絲的檢驗結果為 <span class="pick" id="pick">＿＿</span></div>
+      <button class="btn" id="draw" type="button">讓模型接一次</button>
+      <p class="note" id="tally">機率高的字，不一定每次都被選中。</p>
+    </div>
+    <div class="prob" id="prob"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">原理</p>
+  <h2>它不是在「查資料」</h2>
+  <p class="lead">它產生的是<b>看起來最像答案</b>的文字。</p>
+  <div class="grid g2">
+    <div class="card"><span class="tag">它擅長</span><h3>寫出通順、有條理的文字</h3><p>摘要、改寫、翻譯、整理格式</p></div>
+    <div class="card o"><span class="tag">它不保證</span><h3>內容一定是真的</h3><p>通順和正確，是兩回事</p></div>
+  </div>
+</section>
+
+<style>
+.fix{display:grid;gap:calc(20px*var(--k));grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(460px*var(--k))),1fr));align-items:start}
+.probs{display:flex;flex-direction:column}
+.pb{font:inherit;color:var(--ink);background:none;border:0;border-top:1.5px solid var(--line);padding:10px 8px 10px 0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:56px}
+.pb:last-child{border-bottom:1.5px solid var(--line)}
+.pb strong{font-size:calc(30px*var(--k))}
+.pb span{font-size:calc(26px*var(--k));color:var(--mute)}
+.pb:hover strong,.pb.on strong{color:var(--acc)}
+.pb.on{border-top:3px solid var(--acc)}
+.pb:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+.sol{border-left:3px solid var(--acc);padding-left:calc(20px*var(--k));min-height:6em;display:flex;flex-direction:column;gap:14px}
+.sol.wait{border-left-color:var(--line)}
+.sol .tag{font-size:calc(26px*var(--k))}
+.sol h3{font-size:calc(34px*var(--k))}
+.sol p{font-size:calc(28px*var(--k))}
+.sol.show>*{animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+<section class="slide">
+  <p class="sec">限制與對策</p>
+  <h2>為什麼會出錯？怎麼解？</h2>
+  <div class="fix">
+    <div class="probs" id="probs" role="tablist" aria-label="出錯的原因">
+      <button class="pb" type="button" role="tab" data-i="0"><strong>幻覺</strong><span>不知道的事，也會講得很肯定</span></button>
+      <button class="pb" type="button" role="tab" data-i="1"><strong>知識有截止日</strong><span>不知道最新的規格、價格、法規</span></button>
+      <button class="pb" type="button" role="tab" data-i="2"><strong>不懂你的現場</strong><span>沒看過公司的 SOP、料號、製程</span></button>
+      <button class="pb" type="button" role="tab" data-i="3"><strong>數字不可靠</strong><span>精確計算可能算錯</span></button>
+    </div>
+    <div class="sol wait" id="sol" role="tabpanel" aria-live="polite"><p class="mute">點選左側的出錯狀況，查看對應解法。</p></div>
+  </div>
+</section>
+
+
+<!-- ===== 適用場景 ===== -->
+<section class="slide div"><h2>什麼工作<br>適合交給 AI？</h2></section>
+
+<section class="slide">
+  <p class="sec">開場</p>
+  <div class="fill">
+    <p class="quote">AI 最擅長處理<span class="hl">語言、變化大、需要解讀</span>的工作。<br>可預測、結構固定的工作，用傳統的流程邏輯通常更合適。</p>
+  </div>
+</section>
+
+
+<section class="slide">
+  <p class="sec">適用場景・1 / 4</p>
+  <h2>文字的生成與理解</h2>
+  <div class="grid g2">
+    <div class="card"><span class="tag">輸入：文字</span><h3>文字生成與改寫</h3><p>依提示撰寫或改寫：信件、訊息、摘要、語氣調整。</p><p class="mute">適合結果可以有變化、不必每次完全一致的情況。</p></div>
+    <div class="card"><span class="tag">輸入：文字</span><h3>文字分析、分類與摘要</h3><p>讀懂文字並萃取意義：分類訊息、摘要內容、抽取關鍵資訊。</p><p class="mute">常用於分流，或替下一步整理資料。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">適用場景・2 / 4</p>
+  <h2>對話與知識問答</h2>
+  <div class="grid g2">
+    <div class="card"><span class="tag">輸入：文字／多輪對話脈絡</span><h3>聊天機器人與對話助理</h3><p>以對話方式處理訊息，並記住前後文。</p><p class="mute">例如客服機器人、內部工具、引導式操作。</p></div>
+    <div class="card"><span class="tag">輸入：文件／知識庫</span><h3>與資料對話（RAG 文件問答）</h3><p>根據 PDF、技術文件等內部資料回答問題。</p><p class="mute">答案有所本，而不是一般常識。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">適用場景・3 / 4</p>
+  <h2>看圖與聽聲音</h2>
+  <div class="grid g2">
+    <div class="card"><span class="tag">輸入：圖片</span><h3>影像分析</h3><p>偵測物件、讀取圖中文字、描述畫面。</p><p class="mute">適用截圖、照片、掃描文件。</p></div>
+    <div class="card"><span class="tag">輸入：音訊</span><h3>語音轉錄與分析</h3><p>把語音轉成文字，並分析說話內容。</p><p class="mute">例如會議紀錄、通話摘要、語音訊息。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">適用場景・4 / 4</p>
+  <h2>彈性處理與輔助判斷</h2>
+  <div class="grid g2">
+    <div class="card"><span class="tag">輸入：混合或非結構化資料</span><h3>彈性的資料轉換</h3><p>資料格式變化太大，固定規則難以維護時，由 AI 協助整理。</p></div>
+    <div class="card o"><span class="tag">輸入：情境資料</span><h3>決策支援與建議</h3><p>依情境建議下一步，而不是預先寫死的規則。</p><p class="mute">用來輔助決策，不是取代決策。</p></div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <p class="sec">應用判斷</p>
+  <h2>適合與不適合</h2>
+  <div class="grid g2">
+    <div class="card"><span class="tag">適合交給 AI</span>
+      <ul class="list" style="font-size:calc(28px*var(--k))"><li>會議紀錄整理成重點</li><li>草擬報告與信件</li><li>客訴內容分類</li><li>照片、語音轉成表格資料</li></ul></div>
+    <div class="card o"><span class="tag" style="color:var(--ng)">先別直接交給 AI</span>
+      <ul class="list" style="font-size:calc(28px*var(--k))"><li>最終品質判定</li><li>報價與成本的精確計算</li><li>涉及人員安全的決策</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">核心觀念</p>
+  <h2>什麼是 Agent（代理人）？</h2>
+  <p class="lead">為了一個目標，<b>自己決定下一步</b>、使用工具、檢查結果，反覆執行直到完成的 AI 系統。</p>
+  <div class="flow">
+    <div class="step">接收目標</div><span class="arr">→</span>
+    <div class="step">規劃步驟</div><span class="arr">→</span>
+    <div class="step k">使用工具行動</div><span class="arr">→</span>
+    <div class="step">檢查結果</div><span class="arr">↺</span>
+  </div>
+  <p class="note">還沒完成，就回到規劃，再做一輪。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">核心觀念</p>
+  <h2>Agent 的三個組成</h2>
+  <div class="grid">
+    <div class="card"><h3>模型</h3><p>大腦：理解、推理、規劃</p></div>
+    <div class="card"><h3>工具</h3><p>手腳：搜尋、程式、API、資料庫</p></div>
+    <div class="card"><h3>記憶</h3><p>記得對話與過去的經驗</p></div>
+  </div>
+  <dl class="pair lead" style="font-weight:400">
+    <dt>傳統流程</dt><dd>每一步由人先寫好</dd>
+    <dt>Agent</dt><dd>下一步由 AI 自己判斷</dd>
+  </dl>
+</section>
+
+<!-- ===== 三種用法 ===== -->
+<section class="slide div"><h2>生成式 AI 的<br>三種主流用法</h2></section>
+
+<section class="slide">
+  <p class="sec">三種用法・總覽</p>
+  <h2>從「問問題」到「做工具」</h2>
+  <div class="grid">
+    <div class="card"><span class="tag">對話式服務</span><h3>打開網頁就能問</h3><p>適合：每一位同仁</p><p class="mute">使用範圍：個人使用</p></div>
+    <div class="card"><span class="tag">直接調用模型</span><h3>讓程式自動呼叫 AI</h3><p>適合：流程負責人、資訊人員</p><p class="mute">使用範圍：企業共用，接進系統</p></div>
+    <div class="card"><span class="tag">AI Coding 協作</span><h3>請 AI 幫你寫工具</h3><p>適合：想自己做工具的人</p><p class="mute">使用範圍：個人起步，成熟後可給企業共用</p></div>
+  </div>
+</section>
+
+
+<style>
+.car{display:flex;flex-direction:column;gap:calc(12px*var(--k))}
+.nodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative}
+.nodes::before{content:"";position:absolute;left:8%;right:8%;top:calc(30px*var(--k));height:2px;background:var(--line)}
+.node{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative}
+.dot{width:calc(60px*var(--k));height:calc(60px*var(--k));border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:calc(30px*var(--k));font-weight:900;color:var(--mute);transition:all .4s}
+.node b{font-size:calc(28px*var(--k));color:var(--mute);transition:color .4s}
+.chips{display:flex;flex-direction:column;gap:0;line-height:1.35;font-size:calc(26px*var(--k));color:var(--mute)}
+.node.on .dot{border-color:var(--acc);background:var(--acc);color:#fff;transform:scale(1.08)}
+.node.on b{color:var(--acc)}
+.node.on .chips{color:var(--ink)}
+.cap{font-size:calc(30px*var(--k));font-weight:500;min-height:1.6em;border-top:2px solid var(--line);padding-top:18px}
+.pager{display:flex;gap:6px}
+.pager button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.pager button::after{content:"";width:28px;height:4px;border-radius:2px;background:var(--line)}
+.pager button.on::after{background:var(--acc)}
+.pager button:focus-visible{outline:3px solid var(--olive)}
+@media (max-width:760px){.nodes{grid-template-columns:1fr}.nodes::before{display:none}.node{flex-direction:row;text-align:left}}
+</style>
+<section class="slide">
+  <p class="sec">用法一・背後原理</p>
+  <h2>ChatGPT 這類服務，是怎麼做到的？</h2>
+  <div class="car" id="car">
+    <div class="nodes">
+      <div class="node"><span class="dot">1</span><b>你的提問</b><span class="chips"><span>文字</span><span>圖片・檔案</span></span></div>
+      <div class="node"><span class="dot">2</span><b>主模型規劃</b><span class="chips"><span>理解需求</span><span>拆解步驟</span></span></div>
+      <div class="node"><span class="dot">3</span><b>多模型分工</b><span class="chips"><span>看圖</span><span>聽語音</span><span>產生圖片</span></span></div>
+      <div class="node"><span class="dot">4</span><b>調用工具</b><span class="chips"><span>網路搜尋</span><span>執行程式</span><span>讀取檔案</span></span></div>
+      <div class="node"><span class="dot">5</span><b>整合回答</b><span class="chips"><span>安全檢查</span><span>組合結果</span></span></div>
+    </div>
+    <p class="cap" id="cap"></p>
+    <div class="pager" id="pager"></div>
+  </div>
+  <p class="note">示意圖：各家實際架構不同，細節多未公開。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">用法二</p>
+  <h2>直接調用模型（API）</h2>
+  <div class="flow">
+    <div class="step">現場資料</div><span class="arr">→</span>
+    <div class="step">程式</div><span class="arr">→</span>
+    <div class="step k">模型 API</div><span class="arr">→</span>
+    <div class="step">取得模型回覆</div>
+  </div>
+  <p class="lead">適合<b>重複、大量、要接進系統</b>的工作</p>
+</section>
+
+<section class="slide">
+  <p class="sec">用法二・案例</p>
+  <h2>三個典型案例</h2>
+  <div class="grid">
+    <div class="card"><span class="tag">資訊抽取</span><p>客戶訂單 Email</p><p class="mute">→ 客戶、料號、數量、交期，整理成 JSON</p></div>
+    <div class="card"><span class="tag">影像辨識</span><p>產品照片、文件截圖</p><p class="mute">→ 圖片摘要說明、圖片文字資訊擷取</p></div>
+    <div class="card"><span class="tag">文章摘要</span><p>每日生產日報</p><p class="mute">→ 三行重點，寄給主管</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">用法三</p>
+  <h2>AI Coding 協作</h2>
+  <div class="flow">
+    <div class="step">你描述需求</div><span class="arr">→</span>
+    <div class="step k">AI 寫程式</div><span class="arr">→</span>
+    <div class="step">你執行驗收</div><span class="arr">→</span>
+    <div class="step">回饋修正</div><span class="arr">↺</span>
+  </div>
+  <p class="lead">你的角色變成：<b>定義需求、驗收結果</b></p>
+</section>
+
+<!-- ===== Gemini 模型 ===== -->
+<section class="slide div"><h2>以 Gemini 為例<br>認識模型與串接</h2></section>
+
+<section class="slide">
+  <p class="sec">Gemini 模型</p>
+  <h2>Gemini 最新模型怎麼挑？</h2>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>模型</th><th>模型代碼</th><th>適用場景</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gemini 4 Carbon</b></td><td class="mid">gemini-4-carbon</td><td>最難的程式、研究、資安工作</td></tr>
+      <tr><td><b>Gemini 4 Neon</b></td><td class="mid">gemini-4-neon</td><td>寫程式與代理人任務的預設選擇</td></tr>
+      <tr><td><b>Gemini 4 Hydrogen</b></td><td class="mid">gemini-4-hydrogen</td><td>快速、便宜，日常主力</td></tr>
+      <tr><td><b>Gemini 4 Argon</b></td><td class="mid">gemini-4-argon</td><td>第一款 Gemini 4，推理較省 token</td></tr>
+      <tr><td><b>Gemini 3.5 Flash-Lite</b></td><td class="mid">gemini-3.5-flash-lite</td><td>大量處理、成本最低</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">資料時間 2026 年 12 月。Gemini 4 改用元素命名，不再分 Pro、Flash。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">Gemini 模型・模態比較</p>
+  <h2>能吃進什麼、吐出什麼？</h2>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>模型</th><th class="c">文字</th><th class="c">圖片</th><th class="c">音訊</th><th class="c">影片</th><th class="c">PDF</th><th>輸出</th></tr></thead>
+    <tbody id="modal"></tbody>
+  </table></div>
+  <p class="note">3.5 Flash-Lite 官方規格未列 PDF。要「產生」圖片、語音、影片，需改用專門模型（下下頁）。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">Gemini 模型・費用</p>
+  <h2>依 token 用量計價</h2>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>模型</th><th class="n">輸入 / 百萬 token</th><th class="n">輸出 / 百萬 token</th></tr></thead>
+    <tbody id="cost"></tbody>
+  </table></div>
+  <p class="note">美元計價，思考過程的 token 也算在輸出。Carbon、Argon 自 12/1 起由 $2／$10 調漲。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">Gemini 模型</p>
+  <h2>產生文字以外的內容</h2>
+  <div class="grid g4">
+    <div class="card"><span class="tag">影像生成</span><h3>Nano Banana</h3><p>產品示意圖、說明圖</p></div>
+    <div class="card"><span class="tag">影片生成</span><h3>Gemini Omni Flash</h3><p>教學短片</p></div>
+    <div class="card"><span class="tag">語音</span><h3>Live／TTS／Transcribe</h3><p>即時對話、朗讀、逐字稿</p></div>
+    <div class="card"><span class="tag">向量</span><h3>Gemini Embedding</h3><p>知識庫搜尋</p></div>
+  </div>
+  <p class="lead">看懂圖片、聽懂語音，<b>主力文字模型就做得到</b></p>
+</section>
+
+<section class="slide">
+  <p class="sec">串接</p>
+  <h2>串接 Gemini API 三步驟</h2>
+  <div class="flow">
+    <div class="step">到 Google AI Studio<br>建立 API Key</div><span class="arr">→</span>
+    <div class="step">選擇<br>模型代碼</div><span class="arr">→</span>
+    <div class="step k">用程式<br>送出請求</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">串接</p>
+  <h2>最短的一段程式</h2>
+<pre><span class="k">from</span> google <span class="k">import</span> genai
+
+client = genai.Client()   <span class="c"># 自動讀取環境變數 GEMINI_API_KEY</span>
+r = client.models.generate_content(
+    model=<span class="s">"gemini-4-hydrogen"</span>,
+    contents=<span class="s">"把這段品檢紀錄整理成表格：…"</span>)
+print(r.text)</pre>
+  <div class="card o"><p><b>API Key 就像公司大門鑰匙</b>：放在環境變數，不寫進程式、不上傳雲端。</p></div>
+</section>
+
+<section class="slide">
+  <p class="sec">落地部署</p>
+  <h2>替代方案：Groq 與 OpenRouter</h2>
+  <p class="lead mute">考量成本、速度、不被單一廠商綁住、故障備援</p>
+  <div class="grid g2">
+    <div class="card"><h3>Groq</h3><ul class="list" style="font-size:calc(28px*var(--k))"><li>自研 LPU 晶片，回應極快</li><li>開源模型：Llama、Qwen、GPT-OSS</li><li>也有 Whisper 語音轉文字</li></ul></div>
+    <div class="card"><h3>OpenRouter</h3><ul class="list" style="font-size:calc(28px*var(--k))"><li>一把 Key 用數百種模型</li><li>某家故障可自動切換</li><li>統一帳單</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">落地部署</p>
+  <h2>換供應商，只改一行</h2>
+<pre><span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="s">"https://api.groq.com/openai/v1"</span>,
+    api_key=os.environ[<span class="s">"GROQ_API_KEY"</span>])
+
+<span class="c"># OpenRouter：https://openrouter.ai/api/v1</span>
+<span class="c"># Gemini：https://generativelanguage.googleapis.com/v1beta/openai/</span></pre>
+  <p class="lead">三家都支援 <b>OpenAI 相容格式</b></p>
+</section>
+
+<section class="slide">
+  <p class="sec">好用工具</p>
+  <h2>Typeless：用講的取代打字</h2>
+  <div class="grid g2">
+    <ul class="list lead" style="font-weight:400">
+      <li>自動去掉「嗯、那個」，整理成通順文字</li>
+      <li>任何 App 都能用：Mac、Windows、iOS、Android</li>
+      <li>支援 100 多種語言</li>
+    </ul>
+    <div class="card o" style="justify-content:center"><h3>為什麼和 AI 是好搭檔？</h3><p>用講的，比較容易把需求說完整，AI 回答也更準。</p></div>
+  </div>
+  <p class="note">免費版每週有字數上限，方案以官網為準。</p>
+</section>
+
+<!-- ===== AI Coding ===== -->
+<section class="slide div"><h2>AI Coding<br>與開發方法</h2></section>
+
+<section class="slide">
+  <p class="sec">Vibe Coding</p>
+  <h2>什麼是 Vibe Coding？</h2>
+  <p class="lead">用說的描述想要什麼，看結果再調整，<br>不必自己讀懂每一行程式。</p>
+  <div class="grid g2">
+    <div class="card"><span class="tag">優點</span><p>半天做出原型；非工程背景也能做</p></div>
+    <div class="card o"><span class="tag" style="color:var(--ng)">風險</span><p>「能跑」不等於「是對的」；改久了沒人看得懂</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">Vibe Coding</p>
+  <h2>好的描述要包含這六件事</h2>
+  <dl class="pair" style="font-size:calc(28px*var(--k))">
+    <dt>目標</dt><dd>要解決什麼問題、給誰用</dd>
+    <dt>功能</dt><dd>使用者要能做哪些事</dd>
+    <dt>輸入與輸出</dt><dd>吃進什麼資料、產出什麼結果</dd>
+    <dt>畫面</dt><dd>長什麼樣子、在哪種裝置上用</dd>
+    <dt>限制</dt><dd>技術、資安、不能做的事</dd>
+    <dt>完成標準</dt><dd>舉例說明怎樣才算對</dd>
+  </dl>
+</section>
+
+<section class="slide">
+  <p class="sec">開發方法</p>
+  <h2>先定義「什麼叫對」，再讓 AI 寫</h2>
+  <div class="grid g4">
+    <div class="card"><span class="tag">SDD 規格驅動</span><p>先寫規格書，AI 照規格做</p></div>
+    <div class="card"><span class="tag">TDD 測試驅動</span><p>先寫測試，程式要通過測試</p></div>
+    <div class="card"><span class="tag">BDD 行為驅動</span><p>用「假設／當／則」描述行為</p></div>
+    <div class="card"><span class="tag">ATDD 驗收測試驅動</span><p>先和使用單位訂好驗收條件</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">開發方法・SDD 範例</p>
+  <h2>SDD：先寫規格書</h2>
+<pre><span class="k">## 功能：量測值輸入</span>
+- 欄位：批號（文字，必填）、外徑（mm，兩位小數）
+- 規則：超出 10.00 ± 0.20 標示 NG
+- 畫面：手機一頁完成輸入</pre>
+  <div class="flow">
+    <div class="step">寫規格書</div><span class="arr">→</span>
+    <div class="step k">AI 依規格產生程式</div><span class="arr">→</span>
+    <div class="step">需求變更時先改規格</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">開發方法・TDD 範例</p>
+  <h2>TDD：先寫測試</h2>
+<pre><span class="k">def</span> test_out_of_spec_is_ng():
+    <span class="k">assert</span> judge(10.25, spec=10.00, tol=0.20) == <span class="s">"NG"</span>
+
+<span class="k">def</span> test_in_spec_is_ok():
+    <span class="k">assert</span> judge(10.12, spec=10.00, tol=0.20) == <span class="s">"OK"</span></pre>
+  <div class="flow">
+    <div class="step">先寫測試（失敗）</div><span class="arr">→</span>
+    <div class="step k">AI 寫 judge()</div><span class="arr">→</span>
+    <div class="step">測試全部通過</div>
+  </div>
+</section>
+
+<style>
+.gwt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 28px;align-items:baseline;font-size:calc(32px*var(--k))}
+.gwt dt{font-weight:900;color:var(--acc);border-bottom:3px solid var(--acc);text-align:center;padding:0 6px}
+.gwt dd{margin:0;font-weight:500}
+</style>
+<section class="slide">
+  <p class="sec">開發方法・BDD 範例</p>
+  <h2>BDD：用行為描述</h2>
+  <dl class="gwt">
+    <dt>假設</dt><dd>外徑規格為 10.00 ± 0.20 mm</dd>
+    <dt>當</dt><dd>品檢員輸入量測值 10.25 mm</dd>
+    <dt>則</dt><dd>系統標示 <b>NG</b>，並通知組長</dd>
+  </dl>
+  <p class="lead mute">這三行，是給 AI 的需求，也是驗收的標準。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">開發方法・ATDD 範例</p>
+  <h2>ATDD：先和品保課訂驗收條件</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>品檢員 <b>30 秒內</b>完成一筆輸入</li>
+    <li>超出規格時，組長 <b>1 分鐘內</b>收到通知</li>
+    <li>每天下班前可匯出當日 Excel</li>
+  </ul>
+  <p class="lead mute">每一條都轉成自動化驗收測試，全過才算完成。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">開發環境</p>
+  <h2>三種開發環境，由淺到深</h2>
+  <div class="grid">
+    <div class="card"><span class="tag">網頁版</span><h3>Google AI Studio</h3><p>免安裝，快速試做</p></div>
+    <div class="card"><span class="tag">命令列 CLI</span><h3>Gemini CLI</h3><p>在終端機用對話讀寫整個專案</p></div>
+    <div class="card o"><span class="tag">整合開發環境 IDE</span><h3>Antigravity、VS Code</h3><p>看著程式碼，和 AI 一起改</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">Antigravity</p>
+  <h2>Antigravity：為軟體開發打造的代理人平台</h2>
+  <p class="lead mute">Google 於 2025 年 11 月推出</p>
+  <ul class="list lead" style="font-weight:400">
+    <li>讀懂整個專案，<b>跨檔案</b>修改程式</li>
+    <li>在終端機安裝套件、執行程式、<b>跑測試</b></li>
+    <li>開瀏覽器實際操作網頁，<b>驗證功能</b></li>
+    <li>交付實作計畫、程式差異、測試錄影供你審查</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="sec">Antigravity</p>
+  <h2>三個開發介面</h2>
+  <div class="grid">
+    <div class="card"><span class="tag">編輯器</span><p>VS Code 風格，寫程式時有 Tab 補全與行內指令</p></div>
+    <div class="card"><span class="tag">代理人管理員</span><p>平行派多個代理人：前端、後端、測試各自進行</p></div>
+    <div class="card"><span class="tag">瀏覽器</span><p>代理人自動點擊網頁，做功能測試</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">Antigravity</p>
+  <h2>和代理人一起開發</h2>
+  <div class="flow">
+    <div class="step">交代任務</div><span class="arr">→</span>
+    <div class="step">代理人規劃</div><span class="arr">→</span>
+    <div class="step">編輯器・終端機・瀏覽器執行</div><span class="arr">→</span>
+    <div class="step k">交出計畫、截圖、錄影</div><span class="arr">→</span>
+    <div class="step">你留言修正</div>
+  </div>
+  <p class="lead">你審的是<b>成果</b>，不是一行行程式。</p>
+</section>
+
+<!-- ===== 實作一 ===== -->
+<section class="slide div"><h2>實作一<br>Gemini 局部影像辨識</h2></section>
+
+<section class="slide">
+  <p class="sec">實作一・概覽</p>
+  <h2>框哪裡，就問哪裡</h2>
+  <p class="lead">網頁工具：上傳或貼上圖片，框選想看的區域，把框內圖片和問題送給 Gemini。</p>
+  <div class="flow">
+    <div class="step">匯入圖片</div><span class="arr">→</span>
+    <div class="step">框選區域</div><span class="arr">→</span>
+    <div class="step">預覽並修改提示詞</div><span class="arr">→</span>
+    <div class="step k">送出辨識</div><span class="arr">→</span>
+    <div class="step">複製結果或回看紀錄</div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第一階段｜使用情境</p>
+  <h2>兩種典型用法</h2>
+  <div class="grid g2">
+    <div class="card">
+      <svg class="line" viewBox="0 0 400 150" style="height:130px" aria-hidden="true">
+        <path d="M20 120 H380"/><rect x="40" y="70" width="70" height="40" rx="6"/><path d="M140 110 l30 -60 l30 60 z"/>
+        <circle cx="260" cy="90" r="20"/><circle cx="260" cy="90" r="6"/><rect x="310" y="80" width="50" height="30" rx="4"/>
+        <rect x="228" y="58" width="64" height="64" rx="4" stroke="var(--acc)" stroke-dasharray="10 7"/>
+      </svg>
+      <h3>① 辨識照片裡的單一物品</h3>
+      <p>工作桌上放滿工具，只框住其中一個零件，請 Gemini 說明名稱、特徵與用途。</p>
+    </div>
+    <div class="card">
+      <svg class="line" viewBox="0 0 400 150" style="height:130px" aria-hidden="true">
+        <rect x="90" y="10" width="220" height="130" rx="6"/>
+        <path d="M115 35 H285 M115 55 H260 M115 80 H285 M115 100 H240 M115 120 H270"/>
+        <rect x="104" y="68" width="194" height="44" rx="4" stroke="var(--acc)" stroke-dasharray="10 7"/>
+      </svg>
+      <h3>② 翻譯或解讀局部內容</h3>
+      <p>外文說明書截圖，只框一段文字或表格：「請翻譯並解釋這段內容」，再複製結果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第二階段｜功能 1</p>
+  <h2>匯入圖片</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>三種方式：點選本機檔案、拖曳到網頁、<span class="mono" style="font-size:.9em">Cmd／Ctrl + V</span> 貼上</li>
+    <li>格式：PNG、JPG、JPEG、WEBP、GIF</li>
+    <li>匯入後顯示在主畫面，直接框選</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第二階段｜功能 2</p>
+  <h2>框選區域與擷取圖片</h2>
+  <div class="grid g2" style="align-items:center">
+    <ul class="list" style="font-size:calc(28px*var(--k))">
+      <li>滑鼠或手指拖曳，框出矩形</li>
+      <li>框外加半透明遮罩，即時顯示原圖像素尺寸</li>
+      <li>座標換算回原圖，用 <b>Offscreen Canvas</b> 依原解析度輸出 PNG</li>
+    </ul>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <svg class="line" viewBox="0 0 400 250" style="max-height:38vh" aria-hidden="true">
+        <path d="M10 10 H390 V240 H10 Z M150 70 V170 H290 V70 Z" fill="var(--ink)" fill-opacity=".28" fill-rule="evenodd" stroke="none"/>
+        <rect x="10" y="10" width="380" height="230" rx="6"/>
+        <rect x="150" y="70" width="140" height="100" stroke="var(--acc)" stroke-dasharray="10 7"/>
+      </svg>
+      <p class="note">框內即時標示：<span class="mono">320 × 240 px</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第二階段｜功能 3</p>
+  <h2>預覽局部圖片與編輯提示詞</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>框選後，右側面板立即顯示局部圖；重新框選同步更新</li>
+    <li>提示詞預填繁中物件辨識指令，可直接用或改寫</li>
+    <li>按「送出辨識」：PNG＋提示詞＋模型 → 後端 → 顯示結果</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第二階段｜功能 4</p>
+  <h2>串接 Gemini 與設定 API 金鑰</h2>
+  <div class="flow">
+    <div class="step">網頁</div><span class="arr">→</span>
+    <div class="step">Express 後端</div><span class="arr">→</span>
+    <div class="step">@google/genai SDK</div><span class="arr">→</span>
+    <div class="step k">Gemini</div>
+  </div>
+  <ul class="list" style="font-size:calc(28px*var(--k))">
+    <li>模型下拉：<span class="mono" style="font-size:calc(26px*var(--k))">gemini-3.5-flash-lite／gemini-3.5-flash／gemini-3.5-pro</span></li>
+    <li>網頁可輸入金鑰並切換顯示，存在 localStorage</li>
+    <li>優先用網頁輸入的金鑰；沒有就用後端 .env</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="sec">實作一・第二階段｜功能 5</p>
+  <h2>複製結果與查看歷史紀錄</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>每次辨識成功，顯示結果並附「複製結果」按鈕</li>
+    <li>自動保留最近 <b>12 筆</b>：局部截圖＋辨識結果</li>
+    <li>點縮圖即可回看，<b>不重新呼叫</b> Gemini</li>
+  </ul>
+</section>
+
+<!-- ===== AGENTS.md ===== -->
+<section class="slide div"><h2>AGENTS.md<br>／GEMINI.md</h2></section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md／GEMINI.md</p>
+  <h2>給 AI 看的工作說明書</h2>
+  <p class="lead">放在專案資料夾裡，<b>每次對話自動載入</b>，不必重複交代。</p>
+  <div class="grid">
+    <div class="card"><h3>專案背景</h3><p>做什麼、給誰用</p></div>
+    <div class="card"><h3>規則與慣例</h3><p>單位、語言、命名、禁忌</p></div>
+    <div class="card"><h3>怎樣算完成</h3><p>驗收條件與回報格式</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md／GEMINI.md</p>
+  <h2>兩個檔案怎麼分工？</h2>
+  <div class="grid g2">
+    <div class="card"><h3>AGENTS.md</h3><p>跨工具通用，放團隊共用的規則</p></div>
+    <div class="card"><h3>GEMINI.md</h3><p>放 Antigravity 專屬的規則</p></div>
+  </div>
+  <div class="card o"><p><b>小技巧</b>：在 GEMINI.md 寫一行 <code>@./AGENTS.md</code>，共用規則只維護一份。</p></div>
+</section>
+
+<style>
+.path{font-family:"JetBrains Mono",Consolas,monospace;font-size:calc(26px*var(--k));white-space:nowrap}
+.t td.lab{font-weight:900;white-space:nowrap}
+</style>
+<section class="slide">
+  <p class="sec">AGENTS.md／GEMINI.md</p>
+  <h2>檔案該放在哪裡？</h2>
+  <div class="scroll"><table class="t">
+    <thead><tr><th></th><th>Windows</th><th>macOS</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">跨專案共用<br><span class="mute" style="font-weight:400">所有專案都套用</span></td><td><span class="path">C:\Users\&lt;使用者名稱&gt;\.gemini\</span></td><td><span class="path">/Users/&lt;使用者名稱&gt;/.gemini/</span></td></tr>
+      <tr><td class="lab">專案內<br><span class="mute" style="font-weight:400">只套用這個專案</span></td><td><span class="path">&lt;專案資料夾&gt;\</span></td><td><span class="path">&lt;專案資料夾&gt;/</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="list" style="font-size:calc(28px*var(--k))">
+    <li>兩個位置都可以放 <b>AGENTS.md</b> 和 <b>GEMINI.md</b></li>
+    <li>專案內的規則較多時，可拆到 <span class="path">.agents/rules/*.md</span></li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md／GEMINI.md</p>
+  <h2>找不到 .gemini 資料夾？</h2>
+  <p class="lead mute">資料夾名稱開頭是「.」，系統預設會隱藏它。</p>
+  <div class="grid g2">
+    <div class="card"><span class="tag">Windows</span><p>檔案總管：檢視 → 顯示 → 勾選「隱藏的項目」</p><p class="mute">沒有就建立（PowerShell）：</p><span class="path">mkdir $HOME\.gemini</span></div>
+    <div class="card"><span class="tag">macOS</span><p>Finder：按 <span class="path">Cmd + Shift + .</span> 顯示隱藏檔</p><p class="mute">沒有就建立（終端機）：</p><span class="path">mkdir -p ~/.gemini</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md 範例・1 / 4</p>
+  <h2>溝通方式</h2>
+<pre><span class="k">## Communication</span>
+- No filler openers. Start with the answer.
+- For significant tasks, propose 2-3 approaches
+  and wait for my choice before acting.
+- Flag uncertainty before stating any fact,
+  number, date, or API detail. Never guess.
+- Match length to the task. No recaps.</pre>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md 範例・2 / 4</p>
+  <h2>只改被要求的範圍</h2>
+<pre><span class="k">## Scope</span>
+- Change only what I asked.
+- Never refactor, rename, or touch files
+  unrelated to the current task.
+- List other issues at the end. Do not fix them.
+- Simplest solution first. No extra abstractions.
+- If anything is unclear, ask before coding.</pre>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md 範例・3 / 4</p>
+  <h2>回報與專案記憶</h2>
+<pre><span class="k">## After every task</span>
+Report: changed / left untouched / needs attention.
+
+<span class="k">## Project memory</span>
+- Read MEMORY.md and ERRORS.md before starting.
+- MEMORY.md: each decision, why, rejected options.
+- ERRORS.md: anything that took 3+ attempts.</pre>
+</section>
+
+<section class="slide">
+  <p class="sec">AGENTS.md 範例・4 / 4</p>
+  <h2>永久規則</h2>
+<pre><span class="k">## Permanent facts (flag any conflict first)</span>
+- Docs and comments: Traditional Chinese (zh-TW)
+- Code identifiers: English only
+- Commit messages: Traditional Chinese (zh-TW)
+- Never hardcode keys or tokens; use .env
+- Never commit .env
+- User-facing errors hide internal details</pre>
+</section>
+
+
+
+<!-- ===== 實作二 ===== -->
+<section class="slide div"><h2>實作二<br>語音輸入品檢結果<br>自動填寫表單</h2></section>
+
+<section class="slide">
+  <p class="sec">實作二・情境</p>
+  <h2>雙手沒空，就用講的</h2>
+  <div class="ctx">「批號 A2312，外徑 10.12，外觀輕微刮痕，判定允收。」</div>
+  <p class="lead">說完，<b>表單欄位自動填好</b>。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">實作二・流程</p>
+  <h2>全程使用 Groq API</h2>
+  <div class="flow">
+    <div class="step">錄音</div><span class="arr">→</span>
+    <div class="step k">Groq Whisper<br>語音轉文字</div><span class="arr">→</span>
+    <div class="step k">Groq 語言模型<br>抽取欄位</div><span class="arr">→</span>
+    <div class="step">依規格檢查</div><span class="arr">→</span>
+    <div class="step">寫入表單</div>
+  </div>
+  <p class="note">模型：<span class="mono">whisper-large-v3-turbo</span>、<span class="mono">openai/gpt-oss-120b</span></p>
+</section>
+
+<section class="slide">
+  <p class="sec">實作二・程式</p>
+  <h2>兩次呼叫完成</h2>
+<pre><span class="k">from</span> groq <span class="k">import</span> Groq
+client = Groq()   <span class="c"># 讀取環境變數 GROQ_API_KEY</span>
+text = client.audio.transcriptions.create(
+    file=open(<span class="s">"qc.wav"</span>, <span class="s">"rb"</span>),
+    model=<span class="s">"whisper-large-v3-turbo"</span>, language=<span class="s">"zh"</span>).text
+r = client.chat.completions.create(
+    model=<span class="s">"openai/gpt-oss-120b"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: text}],
+    response_format=QC_SCHEMA)   <span class="c"># 嚴格 JSON Schema</span></pre>
+</section>
+
+<section class="slide">
+  <p class="sec">實作二・輸出</p>
+  <h2>從一句話到結構化資料</h2>
+  <div class="grid g2" style="align-items:center">
+    <div class="ctx" style="font-size:calc(32px*var(--k))">批號 A2312，外徑 10.12，外觀輕微刮痕，判定允收</div>
+<pre>{
+  <span class="s">"lot"</span>: <span class="s">"A2312"</span>,
+  <span class="s">"od_mm"</span>: 10.12,
+  <span class="s">"appearance"</span>: <span class="s">"輕微刮痕"</span>,
+  <span class="s">"decision"</span>: <span class="s">"允收"</span>
+}</pre>
+  </div>
+  <p class="lead">用 <b>strict 模式</b>的 JSON Schema，欄位才不會亂跑。</p>
+</section>
+
+<section class="slide">
+  <p class="sec">實作二・動手做</p>
+  <h2>動手步驟</h2>
+  <ul class="list lead" style="font-weight:400">
+    <li>先寫 AGENTS.md：欄位、單位、規格</li>
+    <li>用 BDD 寫三條驗收情境</li>
+    <li>交給代理人產生程式，金鑰放 .env</li>
+    <li>錄三段語音測試：<b>正常、口誤更正、超出規格</b></li>
+  </ul>
+</section>
+
+<!-- ===== 總結 ===== -->
+
+<section class="slide cover">
+  <h1>問題與討論</h1>
+  <p>謝謝大家</p>
+</section>
+
+</main>
+
+<style>
+.side{position:fixed;inset:0 auto 0 0;width:min(calc(460px*var(--k)),88vw);background:var(--bg);border-right:1.5px solid var(--line);transform:translateX(-102%);transition:transform .3s ease;z-index:20;display:flex;flex-direction:column}
+.side.open{transform:none}
+.side header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1.5px solid var(--line)}
+.side header b{font-size:calc(26px*var(--k));color:var(--ink)}
+.side nav{overflow-y:auto;flex:1;padding:8px 0 24px}
+.side a.grp{color:var(--acc);font-weight:900;margin-top:14px}
+.side a{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;font-size:calc(26px*var(--k));line-height:1.35;color:var(--ink);text-decoration:none;padding:8px 20px;border-left:3px solid transparent}
+.side a span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.side a:hover{background:var(--sur)}
+.side a[aria-current=true]{border-left-color:var(--acc);background:var(--accbg);font-weight:700}
+.side a:focus-visible{outline:3px solid var(--olive);outline-offset:-3px}
+.shade{position:fixed;inset:0;background:rgba(30,22,16,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:19}
+.shade.open{opacity:1;pointer-events:auto}
+</style>
+<aside class="side" id="side" aria-label="頁面目錄" aria-hidden="true">
+  <header><b>頁面目錄</b><button class="nb" id="sclose" type="button" aria-label="關閉目錄">✕</button></header>
+  <nav id="toc"></nav>
+</aside>
+<div class="shade" id="shade"></div>
+<style>
+.hud{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:14px max(3vw,16px);pointer-events:none}
+.prog{position:fixed;left:0;bottom:0;height:4px;background:var(--acc);transition:width .3s}
+.num{font-size:calc(26px*var(--k));font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;margin-right:auto;white-space:nowrap}
+.nb{pointer-events:auto;width:calc(60px*var(--k));height:calc(60px*var(--k));border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 calc(30px*var(--k))/1 "Noto Sans TC",sans-serif;cursor:pointer}
+.nb:hover{border-color:var(--acc);color:var(--acc)}
+.nb:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+</style>
+<div class="hud">
+  <button class="nb" id="menu" type="button" aria-label="開啟頁面目錄" aria-controls="side" aria-expanded="false" title="目錄（M）">☰</button>
+  <span class="num" id="num">1 / 1</span>
+  <button class="nb" id="fs" type="button" aria-label="全螢幕" title="全螢幕（F）">⛶</button>
+  <button class="nb" id="prev" type="button" aria-label="上一頁">‹</button>
+  <button class="nb" id="next" type="button" aria-label="下一頁">›</button>
+</div>
+<div class="prog" id="prog"></div>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* 翻頁 */
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const num=document.getElementById('num'),prog=document.getElementById('prog');
+let cur=-1;
+const go=(i,smooth=true)=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'})};
+const sync=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i===cur)return;cur=i;num.textContent=(i+1)+' / '+slides.length;prog.style.width=((i+1)/slides.length*100)+'%';try{history.replaceState(null,'','#p'+(i+1))}catch(e){}};
+deck.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});
+const realign=()=>{const i=cur;requestAnimationFrame(()=>go(i,false))};
+window.addEventListener('resize',realign);document.addEventListener('fullscreenchange',realign);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.getElementById('fs').onclick=fs;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.getElementById('side').classList.contains('open')){document.getElementById('sclose').click();return}
+  if(e.key==='m'||e.key==='M'){document.getElementById('menu').click();return}
+  if(e.target.closest('#side'))return;
+  if(e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
+  const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home'){e.preventDefault();go(0)}
+  else if(k==='End'){e.preventDefault();go(slides.length-1)}
+  else if(k==='f'||k==='F'){fs()}
+});
+const h=/^#p(\d+)$/.exec(location.hash);
+requestAnimationFrame(()=>{go(h?+h[1]-1:0,false);sync()});
+
+/* 可隱藏的頁面目錄 */
+const side=document.getElementById('side'),shade=document.getElementById('shade'),toc=document.getElementById('toc'),menu=document.getElementById('menu');
+const txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
+toc.innerHTML=slides.map((sl,i)=>{
+  const t=txt(sl.querySelector('h2,h1'));
+  if(sl.classList.contains('div'))return `<a class="grp" href="#p${i+1}" data-i="${i}"><span>${i+1}</span><span>${esc(t)}</span></a>`;
+  return `<a href="#p${i+1}" data-i="${i}"><span>${i+1}</span><span>${esc(t)}</span></a>`;
+}).join('');
+const links=[...toc.querySelectorAll('a')];
+const mark=()=>links.forEach(a=>a.setAttribute('aria-current',+a.dataset.i===cur));
+const setSide=open=>{side.classList.toggle('open',open);shade.classList.toggle('open',open);side.setAttribute('aria-hidden',!open);menu.setAttribute('aria-expanded',open);
+  if(open){mark();const a=links.find(x=>+x.dataset.i===cur);if(a){a.scrollIntoView({block:'center'});a.focus({preventScroll:true})}}else menu.focus({preventScroll:true})};
+menu.onclick=()=>setSide(!side.classList.contains('open'));
+document.getElementById('sclose').onclick=()=>setSide(false);
+shade.onclick=()=>setSide(false);
+toc.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();go(+a.dataset.i,false);setSide(false)});
+deck.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+
+/* 文字接龍：重複播放動畫 */
+const base='這批螺絲';
+const seq=[
+  [['的',71],['已',18],['經',11]],
+  [['檢驗',64],['尺寸',22],['外觀',14]],
+  [['結果',80],['報告',12],['數據',8]],
+  [['為',58],['是',30],['：',12]],
+  [['合格',62],['不合格',25],['待複檢',13]],
+  [['。',85],['，',10],['！',5]]
+];
+const sent=document.getElementById('sent'),gprob=document.getElementById('gprob'),stage=document.getElementById('stage');
+const drawSent=(words,fresh)=>{sent.innerHTML=esc(base)+words.map((w,i)=>i===words.length-1&&fresh?`<span class="new">${esc(w)}</span>`:esc(w)).join('')+'<span class="cur"></span>'};
+const drawRows=c=>{gprob.innerHTML=c.map(([w])=>`<div class="row"><span>${esc(w)}</span><div class="track"><i></i></div><span>&nbsp;</span></div>`).join('')};
+const runGen=async()=>{
+  if(reduce){const all=seq.map(s=>s[0][0]);drawSent(all,false);drawRows(seq[4]);[...gprob.children].forEach((r,j)=>{r.querySelector('i').style.width=seq[4][j][1]+'%';r.lastElementChild.textContent=seq[4][j][1]+'%'});gprob.children[0].classList.add('on');return}
+  for(;;){
+    const words=[];drawSent(words,false);
+    for(let s=0;s<seq.length;s++){
+      const c=seq[s];stage.textContent='第 '+(s+1)+' 步：計算下一個字的機率';drawRows(c);
+      await sleep(60);
+      [...gprob.children].forEach((r,j)=>{r.querySelector('i').style.width=c[j][1]+'%';r.lastElementChild.textContent=c[j][1]+'%'});
+      await sleep(1000);
+      gprob.children[0].classList.add('on');stage.textContent='第 '+(s+1)+' 步：選出「'+c[0][0]+'」接上';
+      await sleep(700);
+      words.push(c[0][0]);drawSent(words,true);
+      await sleep(600);
+    }
+    stage.textContent='回答完成，重新開始';
+    await sleep(2400);
+  }
+};
+runGen();
+
+/* 出錯原因 → 對應解法 */
+const fixes=[
+  ['對策','要求說明依據','請它附上出處或推理過程，方便核對；重要結果由人最後確認。'],
+  ['對策','把最新資料給它','直接貼上最新的規格、價格、法規，或使用有網路搜尋的服務。'],
+  ['對策','把背景資料直接給它','提供 SOP、料號表、製程說明，不要讓它用猜的。'],
+  ['對策','計算交給程式或 Excel','AI 負責理解與整理，精確數字由程式計算。']
+];
+const pbs=[...document.querySelectorAll('#probs .pb')],sol=document.getElementById('sol');
+pbs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,f=fixes[i];
+  pbs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});
+  sol.className='sol';sol.innerHTML=`<span class="tag">${esc(f[0])}</span><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p>`;
+  void sol.offsetWidth;sol.classList.add('show');});
+
+/* 互動：讓模型接一次 */
+const opts=[['合格',62],['不合格',25],['待複檢',13]];
+const prob=document.getElementById('prob'),pick=document.getElementById('pick'),tally=document.getElementById('tally');
+prob.innerHTML=opts.map(([w,p])=>`<div class="row"><span>${esc(w)}</span><div class="track"><i style="width:${p}%"></i></div><span>${p}%</span></div>`).join('');
+const rows=[...prob.children],count=opts.map(()=>0);
+document.getElementById('draw').onclick=()=>{
+  let r=Math.random()*100,i=0;while(i<opts.length-1&&r>=opts[i][1]){r-=opts[i][1];i++}
+  count[i]++;pick.textContent=opts[i][0];
+  rows.forEach((el,j)=>el.classList.toggle('on',j===i));
+  tally.textContent='已接 '+count.reduce((a,b)=>a+b)+' 次：'+opts.map(([w],j)=>w+' '+count[j]).join('、');
+};
+
+/* 對話式服務背後：自動輪播 */
+const caps=[
+  '你輸入問題，也可以附上圖片、檔案或語音',
+  '主模型理解需求，判斷要分成哪些步驟',
+  '交給專門的模型分工：看圖、聽語音、產生圖片',
+  '調用系統已開發好的工具：搜尋網路、執行程式、讀取檔案',
+  '檢查結果與安全性，整合成一個完整的回答'
+];
+const nodes=[...document.querySelectorAll('#car .node')],cap=document.getElementById('cap'),pager=document.getElementById('pager');
+pager.innerHTML=caps.map((_,i)=>`<button type="button" aria-label="第 ${i+1} 步"></button>`).join('');
+const pbtn=[...pager.children];let ci=0,timer=null;
+const show=i=>{ci=i;nodes.forEach((n,j)=>n.classList.toggle('on',j===i));pbtn.forEach((b,j)=>b.classList.toggle('on',j===i));cap.textContent=(i+1)+'. '+caps[i]};
+const play=()=>{if(reduce)return;clearInterval(timer);timer=setInterval(()=>show((ci+1)%caps.length),3200)};
+pbtn.forEach((b,i)=>b.onclick=()=>{show(i);play()});
+show(0);play();
+
+/* Gemini 模態與費用（2026 年 12 月） */
+const models=[
+  {n:'Gemini 4 Carbon',m:[1,1,1,1,1],i:4,o:20},
+  {n:'Gemini 4 Neon',m:[1,1,1,1,1],i:3,o:15},
+  {n:'Gemini 4 Hydrogen',m:[1,1,1,1,1],i:1.5,o:7.5},
+  {n:'Gemini 4 Argon',m:[1,1,1,1,1],i:4,o:20},
+  {n:'Gemini 3.5 Flash-Lite',m:[1,1,1,1,0],i:0.3,o:2.5}
+];
+document.getElementById('modal').innerHTML=models.map(x=>`<tr><td><b>${esc(x.n)}</b></td>${x.m.map(v=>`<td class="c">${v?'✓':'—'}</td>`).join('')}<td>文字</td></tr>`).join('');
+const usd=v=>'$'+v.toFixed(2);
+document.getElementById('cost').innerHTML=models.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td class="n">${usd(x.i)}</td><td class="n">${usd(x.o)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
